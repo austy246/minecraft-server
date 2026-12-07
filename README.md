@@ -19,7 +19,7 @@
 
 | Dokument | Obsah |
 | :---- | :---- |
-| [Připojení a účty](docs/pripojeni.md) | Instalace Forge a módů pro hráče, adresy, skiny |
+| [Připojení a účty](docs/pripojeni.md) | Instalace pro hráče (modpack nebo hotová složka), adresy, skiny |
 | [Módy](docs/mody.md) | Mapa Země, týmy světadílů, král, start hry, módy |
 | [Správa serveru](docs/sprava.md) | Instalace, struktura souborů, příkazy, autostart |
 | [Zálohy](docs/zalohy.md) | Automatické zálohy, reset světa, obnovení |

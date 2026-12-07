@@ -9,15 +9,27 @@
 
 Lokálně (ve stejné síti): `10.0.0.138:25565`. Bedrock Edition se připojit nemůže.
 
-## Instalace pro hráče (jednou)
+## Instalace pro hráče
 
-1. Nainstaluj **Forge 1.20.1** (verze 47.4.28): stáhni installer z https://files.minecraftforge.net
-   (Minecraft 1.20.1 → *Installer*), spusť ho a zvol **Install client**.
-2. Do složky `mods` vlož všechny módy z balíčku (`mods-klient.zip`) nebo je stáhni podle tabulky níže:
-   - Windows: `%appdata%\.minecraft\mods\`
-   - Mac: `~/Library/Application Support/minecraft/mods/`
-3. V launcheru vyber profil **forge** a spusť hru. Doporučeno přidělit aspoň 4 GB RAM
-   (Instalace → forge → Další možnosti → `-Xmx4G`).
+Forge nikdo ručně instalovat nemusí. Vyber si jednu z cest:
+
+### A) Modpack (máš originální Minecraft)
+
+1. Nainstaluj **Modrinth App** (https://modrinth.com/app) nebo **Prism Launcher** (https://prismlauncher.org) a přihlas se Microsoft účtem.
+2. Soubor **`zeme-1.0.0.mrpack`** přetáhni do launcheru (Modrinth App: *Library → +*, Prism: *Add Instance → Import*).
+3. Launcher sám stáhne Minecraft 1.20.1, Forge a všechny módy. Spusť instanci **Zeme**, server už je v seznamu serverů.
+
+### B) Hotová složka (TLauncher, SKlauncher nebo oficiální launcher)
+
+1. Zavři launcher.
+2. Obsah **`zeme-minecraft-1.0.0.zip`** rozbal do složky `.minecraft` (Windows: `Win+R` → `%appdata%\.minecraft`).
+   Když se zeptá na přepsání, dej *Ano*. Jestli už máš ve složce `mods` jiné módy, přesuň je předtím jinam.
+3. V launcheru vyber verzi **1.20.1-forge-47.4.28**:
+   - TLauncher / SKlauncher: je rovnou v seznamu verzí.
+   - Oficiální launcher: *Instalace → Nová instalace → Verze: release 1.20.1-forge-47.4.28*.
+4. Přidej hře aspoň 4 GB RAM (v nastavení launcheru, nebo argument `-Xmx4G`) a připoj se na adresu výše.
+
+### Módy v balíčcích
 
 | Mód | Soubor |
 | :-- | :-- |
@@ -29,8 +41,8 @@ Lokálně (ve stejné síti): `10.0.0.138:25565`. Bedrock Edition se připojit n
 | Simple Voice Chat | `voicechat-forge-1.20.1-2.6.27.jar` |
 | FallingTree | `FallingTree-1.20.1-4.3.6.jar` |
 
-Odkazy na stažení jsou v [server/mods.txt](../server/mods.txt).
-Starý Fabric mod Simple Voice Chat pro novou verzi nefunguje, použij verzi pro Forge 1.20.1.
+Balíčky vyrábí [server/build_client_packs.py](../server/build_client_packs.py) podle [server/mods.txt](../server/mods.txt).
+Po změně módů na serveru je potřeba vyrobit nové balíčky (vyšší `--verze`) a poslat je hráčům.
 
 ## Ovládání
 
