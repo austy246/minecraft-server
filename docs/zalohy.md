@@ -2,40 +2,49 @@
 
 ## Automatické zálohy
 
-Zálohy běží automaticky každý den v 19:00 a uchovávají se 30 dní zpětně.
+Záloha běží každý den v 19:00 (cron uživatele `austy`) a drží **2 poslední** zálohy.
+Během zálohy server napíše do chatu hlášku, vypne ukládání (`save-off`), uloží svět a po zabalení ho zase zapne.
 
-**Soubory:**
-
-- Skript: `~/minecraft-server/backup.sh`
-- Zálohy: `~/minecraft-backups/`
-- Log: `~/minecraft-server/backup.log`
+| Co | Kde |
+| :-- | :-- |
+| Skript | `~/minecraft/backup.sh` |
+| Zálohy | `~/minecraft-backups/world-YYYY-MM-DD_HH-MM.tar.gz` (obsahuje `world` a `config`) |
+| Log | `~/minecraft/backup.log` |
 
 ## Reset světa (vytvoření nového)
 
 ```bash
-# Zastav server
-screen -S minecraft -p 0 -X stuff "stop$(printf '\r')"
-sleep 10
+cd ~/minecraft
+docker compose stop minecraft
 
 # Přesuň starý svět do archivu
 mkdir -p ~/minecraft-archive/world-$(date +%Y-%m-%d)
-mv ~/minecraft-server/world ~/minecraft-server/world_nether ~/minecraft-server/world_the_end ~/minecraft-archive/world-$(date +%Y-%m-%d)/
+mv server/world ~/minecraft-archive/world-$(date +%Y-%m-%d)/
 
-# Spusť server (vygeneruje nový svět)
-~/minecraft-server/start.sh
+# Spusť server (vygeneruje nový svět podle mapy Země, level-type=zeme\:earth)
+docker compose up -d minecraft
 ```
+
+Nový svět začne v čekání na start (spawn v Praze, border 20 × 20). Hru spustíš příkazem `zeme start`.
+Týmy a hlasy jsou uložené ve světě (`world/data/zeme.dat`), takže reset světa resetuje i týmy.
 
 ## Obnovení ze zálohy
 
 ```bash
-# Zastav server
-screen -r minecraft   # pak napiš: stop
+cd ~/minecraft
+docker compose stop minecraft
 
-# Obnov zálohu
-cd ~/minecraft-server
-rm -rf world world_nether world_the_end
-tar -xzf ~/minecraft-backups/world-YYYY-MM-DD_HH-MM.tar.gz
+cd server
+mv world ~/minecraft-archive/world-pred-obnovou-$(date +%Y-%m-%d_%H-%M)
+tar -xzf ~/minecraft-backups/world-YYYY-MM-DD_HH-MM.tar.gz world
 
-# Spusť server
-~/minecraft-server/start.sh
+cd ~/minecraft
+docker compose up -d minecraft
 ```
+
+Bez `world` na konci se rozbalí i `config` a přepíše současné nastavení módů.
+
+## Starý Paper svět
+
+Svět ze starého Paper serveru (verze 26.1.2) je v `~/minecraft-archive/paper-26.1.2-2026-12-07_21-05/`
+i s pluginy, `docker-compose.yml.paper` a `backup.sh.paper`. Na Forge 1.20.1 se otevřít nedá (je z novější verze).

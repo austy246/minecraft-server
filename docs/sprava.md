@@ -1,76 +1,81 @@
 # Správa serveru
 
+Server běží na počítači **austy-server** (x86, Ryzen 3 2200GE, 14 GB RAM, Debian 13), v síti `10.0.0.138`, vzdáleně přes Tailscale.
+Minecraft i Playit běží v **Dockeru** (`~/minecraft/docker-compose.yml`).
+
 ## Struktura souborů
 
 ```
 /home/austy/
-├── minecraft-server/
-│   ├── paper.jar
-│   ├── start.sh
-│   ├── restart.sh
-│   ├── backup.sh
-│   ├── healthcheck.sh               # nepoužívá se (viz crontab)
-│   ├── paper-old.jar                # předchozí verze Paperu
-│   ├── plugins/
-│   │   ├── FPAntiFreeCam-1.5.2.jar
-│   │   ├── packetevents-spigot-2.14.0.jar
-│   │   ├── SimpleShops.jar
-│   │   ├── Teams.jar
-│   │   ├── SkinsRestorer.jar
-│   │   ├── timber-1.8.3.jar
-│   │   ├── voicechat-bukkit-2.6.17.jar
-│   │   └── voicechat/
-│   │       └── voicechat-server.properties
-│   ├── world/
-│   ├── world_nether/
-│   └── world_the_end/
+├── minecraft/
+│   ├── docker-compose.yml           # služby minecraft (eclipse-temurin:21-jre) a playit
+│   ├── .env                         # SECRET_KEY pro Playit (neposílat nikam)
+│   ├── backup.sh                    # denní záloha (world + config), drží 2 poslední
+│   └── server/                      # Forge server (připojený do kontejneru jako /server)
+│       ├── run.sh                   # spouštěč Forge (volá ho docker-compose)
+│       ├── user_jvm_args.txt        # RAM: -Xms2G -Xmx5G (kontejner má limit 7 GB)
+│       ├── server.properties        # level-type=zeme\:earth
+│       ├── libraries/               # Forge a Minecraft
+│       ├── mods/                    # módy (viz docs/mody.md)
+│       ├── config/
+│       │   ├── zeme/earth.bin.gz    # data mapy Země
+│       │   └── voicechat/voicechat-server.properties
+│       └── world/                   # svět (Nether a End uvnitř), world/data/zeme.dat = týmy, start hry
 ├── minecraft-backups/
 ├── minecraft-archive/
-├── minecraft-disabled-geyser/   # odstavený Geyser plugin (záloha, lze vrátit)
-├── playit/                      # Playit agent (binárka v /opt/playit/agent)
-└── simpleshops/                 # zdrojový kód SimpleShops pluginu
+│   └── paper-26.1.2-2026-12-07_21-05/   # starý Paper server se starým světem
+└── zeme-install/                    # instalační balíček nového serveru
 ```
 
 ## Důležité příkazy
 
-### Správa serveru
-
-| Akce | Příkaz |
+| Akce | Příkaz (v `~/minecraft`) |
 | :---- | :---- |
-| Spustit server | `~/minecraft-server/start.sh` |
-| Restartovat server | `~/minecraft-server/restart.sh` |
-| Připojit ke konzoli | `screen -r minecraft` |
-| Odpojit od konzole | `Ctrl+A`, pak `D` |
-| Spustit Playit tunel | `screen -S playit -d -m /usr/local/bin/playit` |
-| Ruční záloha | `~/minecraft-server/backup.sh` |
+| Stav | `docker ps` |
+| Spustit / vypnout server | `docker compose up -d minecraft` / `docker compose stop minecraft` |
+| Restartovat server | `docker compose restart minecraft` |
+| Log | `docker logs -f --tail 100 minecraft` |
+| Konzole | `docker attach minecraft` (odpojení **Ctrl+P, Ctrl+Q**, ne Ctrl+C) |
+| Ruční záloha | `~/minecraft/backup.sh` |
 
 ### Minecraft konzole
 
 | Příkaz | Co dělá |
 | :---- | :---- |
-| `stop` | Bezpečně vypne server |
+| `stop` | Bezpečně vypne server (Docker ho znovu nespustí jen po `docker compose stop`) |
 | `op <jméno>` | Dá hráči admin práva |
-| `whitelist on` | Zapne whitelist |
-| `whitelist add <jméno>` | Přidá hráče na whitelist |
-| `tps` | Zobrazí výkon serveru |
+| `whitelist on` / `whitelist add <jméno>` | Whitelist |
+| `forge tps` | Výkon serveru |
+| `zeme start` | Spustí hru (otevře border na celou mapu) |
+| `zeme lobby` | Vrátí čekání na start |
 
-## Autostart (crontab)
+## Instalace (nový svět)
 
-Aktuální konfigurace (`crontab -e`):
+Balíček `~/zeme-install/` obsahuje `install.sh`, `server.properties`, Forge installer, serverové módy
+(včetně `zeme-1.0.0.jar`) a data mapy `earth.bin.gz`. Skript je v repozitáři [server/install.sh](../server/install.sh).
+
+```bash
+bash ~/zeme-install/install.sh prepare   # připraví ~/minecraft/server-zeme, starý server běží dál
+bash ~/zeme-install/install.sh switch    # zastaví starý server, archivuje ho a spustí nový
+```
+
+`switch` přesune starý server do `~/minecraft-archive/`, upraví `docker-compose.yml`
+(Java 21, `bash ./run.sh nogui`, limit 7 GB) a `backup.sh` (zálohuje `world` a `config`).
+
+### Aktualizace módu Zeme
+
+```bash
+# na PC
+cd zememod && ./gradlew build
+scp build/libs/zeme-1.0.0.jar austy@10.0.0.138:~/minecraft/server/mods/
+# na serveru
+cd ~/minecraft && docker compose restart minecraft
+```
+
+## Autostart a cron
+
+Kontejnery mají `restart: unless-stopped`, po startu počítače se spustí samy.
 
 ```
-@reboot sleep 60 && /home/austy/minecraft-server/start.sh
-@reboot sleep 30 && screen -S playit -d -m /usr/local/bin/playit
-0 19 * * * /home/austy/minecraft-server/backup.sh >> /home/austy/minecraft-server/backup.log 2>&1
-#DISABLED_GEYSER */10 * * * * ~/minecraft-server/healthcheck.sh >> ~/minecraft-server/healthcheck.log 2>&1
+0 19 * * * /home/austy/minecraft/backup.sh >> /home/austy/minecraft/backup.log 2>&1
 ```
-
-| Úloha | Kdy | Co dělá |
-| ----- | ----- | ----- |
-| Minecraft start | Po startu Pi (60 s) | Spustí server |
-| Playit start | Po startu Pi (30 s) | Spustí tunel |
-| Záloha | Denně 19:00 | Zálohuje svět |
-| Healthcheck | (zakázán) | Původně kontroloval Geyser — po odstranění Geyseru zakomentován |
-
-> Healthcheck skript kontroloval `Started Geyser` a při chybějícím Geyseru restartoval server.
-> Protože Geyser byl odstraněn, je tento cron řádek zakomentován, aby nezpůsoboval restartovou smyčku.

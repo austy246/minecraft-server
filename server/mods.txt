@@ -1,0 +1,9 @@
+# url soubor sha1 strana(server|klient|oba)
+https://cdn.modrinth.com/data/LNytGWDc/versions/8amzvn9x/create-1.20.1-6.0.8.jar create-1.20.1-6.0.8.jar b13d912b9247a38d66d11598c121442585a1c1e9 oba
+https://cdn.modrinth.com/data/2cMuAZAp/versions/XoIASRVU/alexsmobs-1.22.9.jar alexsmobs-1.22.9.jar dbf93d2f1da19e16739e91e8ea0fc6f4bc2f228f oba
+https://cdn.modrinth.com/data/jJfV67b1/versions/lTAAe4sZ/citadel-2.6.3-1.20.1.jar citadel-2.6.3-1.20.1.jar fb0b1fa96ce28e4be77b38ad95d83c3da7ec8316 oba
+https://cdn.modrinth.com/data/NcUtCpym/versions/KtEupJvB/xaeroworldmap-forge-1.20.1-1.47.0.jar xaeroworldmap-forge-1.20.1-1.47.0.jar 6715c1d3758a3805589d82c41dc581537fe185cd klient
+https://cdn.modrinth.com/data/gF3BGWvG/versions/guurXl3W/open-parties-and-claims-forge-1.20.1-0.34.1.jar open-parties-and-claims-forge-1.20.1-0.34.1.jar f4282730ca767fa75a865964df7656913e120400 oba
+https://cdn.modrinth.com/data/9eGKb6K1/versions/IZvGk7Np/voicechat-forge-1.20.1-2.6.27.jar voicechat-forge-1.20.1-2.6.27.jar 08f976516021a38a95cf121bf9ff439af386e385 oba
+https://cdn.modrinth.com/data/Fb4jn8m6/versions/SLGqTNx5/FallingTree-1.20.1-4.3.6.jar FallingTree-1.20.1-4.3.6.jar 0d02a649a1a7713ae5d88a4408e3f389d40a6031 oba
+https://cdn.modrinth.com/data/ghrZDhGW/versions/1Z5DYMhm/skinrestorer-2.11.1%2B1.20-forge.jar skinrestorer-2.11.1+1.20-forge.jar 4ddcb28d5ce8c907a6760c7d51ee8611e46f091b oba
