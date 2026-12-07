@@ -36,6 +36,10 @@ prepare() {
     rm -f mods/*.jar
     cp "$HERE"/mods/*.jar mods/
     cp "$HERE/earth.bin.gz" config/zeme/
+    # AutoModpack: posle hracum mody ze slozky mods (bez zeme a skinrestorer) a ciste klientske mody
+    mkdir -p automodpack/host-modpack/main/mods
+    [ -f automodpack/automodpack-server.json ] || cp "$HERE/automodpack-server.json" automodpack/
+    if [ -d "$HERE/klient-mods" ]; then cp "$HERE"/klient-mods/*.jar automodpack/host-modpack/main/mods/; fi
     echo "eula=true" > eula.txt
     printf -- '-Xms2G\n-Xmx5G\n-XX:+UseG1GC\n-XX:MaxGCPauseMillis=100\n-Djava.net.preferIPv4Stack=true\n' > user_jvm_args.txt
 
@@ -76,7 +80,7 @@ switch() {
     sed -i "s|image: eclipse-temurin:25-jre|image: $IMAGE|" docker-compose.yml
     sed -i 's|command: \["java".*\]|command: ["bash", "./run.sh", "nogui"]|' docker-compose.yml
     sed -i 's|mem_limit: 6g|mem_limit: 7g|' docker-compose.yml
-    sed -i 's|-C "$BASE/server" world plugins|-C "$BASE/server" world config|' backup.sh
+    sed -i 's|-C "$BASE/server" world plugins|-C "$BASE/server" world config automodpack|' backup.sh
     grep -E 'image:|command:|mem_limit' docker-compose.yml
 
     log "Spoustim novy server"

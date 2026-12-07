@@ -11,38 +11,49 @@ Lokálně (ve stejné síti): `10.0.0.138:25565`. Bedrock Edition se připojit n
 
 ## Instalace pro hráče
 
-Forge nikdo ručně instalovat nemusí. Vyber si jednu z cest:
+Forge ani módy nikdo ručně instalovat nemusí. Balíček obsahuje jen Forge a mód **AutoModpack**,
+ostatní módy si hra stáhne ze serveru sama.
 
-### A) Modpack (máš originální Minecraft)
+### 1. Nainstaluj balíček (jednou)
 
-1. Nainstaluj **Modrinth App** (https://modrinth.com/app) nebo **Prism Launcher** (https://prismlauncher.org) a přihlas se Microsoft účtem.
-2. Soubor **`zeme-1.0.0.mrpack`** přetáhni do launcheru (Modrinth App: *Library → +*, Prism: *Add Instance → Import*).
-3. Launcher sám stáhne Minecraft 1.20.1, Forge a všechny módy. Spusť instanci **Zeme**, server už je v seznamu serverů.
+**A) Máš originální Minecraft:** nainstaluj **Modrinth App** (https://modrinth.com/app) nebo **Prism Launcher**
+(https://prismlauncher.org) a přetáhni do něj soubor **`zeme-1.0.0.mrpack`**
+(Modrinth App: *Library → +*, Prism: *Add Instance → Import*). Spusť instanci **Zeme**, server už je v seznamu.
 
-### B) Hotová složka (TLauncher, SKlauncher nebo oficiální launcher)
+**B) TLauncher, SKlauncher nebo oficiální launcher:** zavři launcher a obsah **`zeme-minecraft-1.0.0.zip`**
+rozbal do složky `.minecraft` (Windows: `Win+R` → `%appdata%\.minecraft`). V launcheru vyber verzi
+**1.20.1-forge-47.4.28** (oficiální launcher: *Instalace → Nová instalace → Verze: release 1.20.1-forge-47.4.28*)
+a přidej hře aspoň 4 GB RAM. Server přidej ručně (adresa nahoře).
 
-1. Zavři launcher.
-2. Obsah **`zeme-minecraft-1.0.0.zip`** rozbal do složky `.minecraft` (Windows: `Win+R` → `%appdata%\.minecraft`).
-   Když se zeptá na přepsání, dej *Ano*. Jestli už máš ve složce `mods` jiné módy, přesuň je předtím jinam.
-3. V launcheru vyber verzi **1.20.1-forge-47.4.28**:
-   - TLauncher / SKlauncher: je rovnou v seznamu verzí.
-   - Oficiální launcher: *Instalace → Nová instalace → Verze: release 1.20.1-forge-47.4.28*.
-4. Přidej hře aspoň 4 GB RAM (v nastavení launcheru, nebo argument `-Xmx4G`) a připoj se na adresu výše.
+### 2. První připojení
 
-### Módy v balíčcích
+1. Připoj se na server. Hra ukáže **otisk certifikátu** serveru. Zkopíruj do ní tenhle kód (je veřejný, stejný pro všechny):
 
-| Mód | Soubor |
+   ```
+   81e94af3faca1584a39e782d30797206bf8d0698adc4ef1afecf6992793e3261
+   ```
+
+   Chrání tě to, aby ti nikdo cizí nepodstrčil vlastní módy. Ptá se jen jednou.
+2. Potvrď stažení módů (asi 57 MB).
+3. Restartuj hru a připoj se znovu. Hotovo.
+
+Když se na serveru změní módy, hra při připojení sama stáhne novou verzi a požádá o restart.
+Stažené módy jsou v `.minecraft/automodpack/modpacks/Zeme/mods/`, složka `mods` zůstane prázdná (kromě AutoModpacku).
+
+### Módy, které hra stáhne
+
+| Mód | Verze |
 | :-- | :-- |
-| Create | `create-1.20.1-6.0.8.jar` |
-| Alex's Mobs | `alexsmobs-1.22.9.jar` |
-| Citadel | `citadel-2.6.3-1.20.1.jar` |
-| Open Parties and Claims | `open-parties-and-claims-forge-1.20.1-0.34.1.jar` |
-| Xaero's World Map | `xaeroworldmap-forge-1.20.1-1.47.0.jar` |
-| Simple Voice Chat | `voicechat-forge-1.20.1-2.6.27.jar` |
-| FallingTree | `FallingTree-1.20.1-4.3.6.jar` |
+| Create | 6.0.8 |
+| Alex's Mobs | 1.22.9 |
+| Citadel | 2.6.3 |
+| Open Parties and Claims | 0.34.1 |
+| Xaero's World Map | 1.47.0 |
+| Simple Voice Chat | 2.6.27 |
+| FallingTree | 4.3.6 |
 
-Balíčky vyrábí [server/build_client_packs.py](../server/build_client_packs.py) podle [server/mods.txt](../server/mods.txt).
-Po změně módů na serveru je potřeba vyrobit nové balíčky (vyšší `--verze`) a poslat je hráčům.
+Balíčky vyrábí [server/build_client_packs.py](../server/build_client_packs.py). Nový balíček je potřeba jen při změně
+verze Forge nebo AutoModpacku, změny ostatních módů si hráči stáhnou sami.
 
 ## Ovládání
 

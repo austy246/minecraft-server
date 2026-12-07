@@ -11,7 +11,7 @@
 | Zařízení | austy-server (x86, Ryzen 3 2200GE, 14 GB RAM), `10.0.0.138`, Tailscale |
 | OS | Debian 13 (trixie), server běží v Dockeru (`~/minecraft`) |
 | Minecraft verze | 1.20.1 (Forge 47.4.28, Java 21) |
-| Módy | Zeme (vlastní), Create, Alex's Mobs, Open Parties and Claims, Xaero's World Map, Simple Voice Chat, FallingTree, SkinRestorer |
+| Módy | Zeme (vlastní), Create, Alex's Mobs, Open Parties and Claims, Xaero's World Map, Simple Voice Chat, FallingTree, SkinRestorer, AutoModpack |
 | Svět | mapa Země 10 240 bloků, spawn v Praze |
 | Vzdálený přístup | Playit.gg |
 
@@ -19,7 +19,7 @@
 
 | Dokument | Obsah |
 | :---- | :---- |
-| [Připojení a účty](docs/pripojeni.md) | Instalace pro hráče (modpack nebo hotová složka), adresy, skiny |
+| [Připojení a účty](docs/pripojeni.md) | Instalace pro hráče (balíček + AutoModpack), adresy, skiny |
 | [Módy](docs/mody.md) | Mapa Země, týmy světadílů, král, start hry, módy |
 | [Správa serveru](docs/sprava.md) | Instalace, struktura souborů, příkazy, autostart |
 | [Zálohy](docs/zalohy.md) | Automatické zálohy, reset světa, obnovení |

@@ -8,7 +8,7 @@ Během zálohy server napíše do chatu hlášku, vypne ukládání (`save-off`)
 | Co | Kde |
 | :-- | :-- |
 | Skript | `~/minecraft/backup.sh` |
-| Zálohy | `~/minecraft-backups/world-YYYY-MM-DD_HH-MM.tar.gz` (obsahuje `world` a `config`) |
+| Zálohy | `~/minecraft-backups/world-YYYY-MM-DD_HH-MM.tar.gz` (obsahuje `world`, `config` a `automodpack`) |
 | Log | `~/minecraft/backup.log` |
 
 ## Reset světa (vytvoření nového)

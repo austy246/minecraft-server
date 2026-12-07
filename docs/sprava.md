@@ -10,13 +10,14 @@ Minecraft i Playit běží v **Dockeru** (`~/minecraft/docker-compose.yml`).
 ├── minecraft/
 │   ├── docker-compose.yml           # služby minecraft (eclipse-temurin:21-jre) a playit
 │   ├── .env                         # SECRET_KEY pro Playit (neposílat nikam)
-│   ├── backup.sh                    # denní záloha (world + config), drží 2 poslední
+│   ├── backup.sh                    # denní záloha (world + config + automodpack), drží 2 poslední
 │   └── server/                      # Forge server (připojený do kontejneru jako /server)
 │       ├── run.sh                   # spouštěč Forge (volá ho docker-compose)
 │       ├── user_jvm_args.txt        # RAM: -Xms2G -Xmx5G (kontejner má limit 7 GB)
 │       ├── server.properties        # level-type=zeme\:earth
 │       ├── libraries/               # Forge a Minecraft
 │       ├── mods/                    # módy (viz docs/mody.md)
+│       ├── automodpack/             # posílání módů hráčům: konfigurace, certifikát, host-modpack/main/mods = módy jen pro hráče
 │       ├── config/
 │       │   ├── zeme/earth.bin.gz    # data mapy Země
 │       │   └── voicechat/voicechat-server.properties
@@ -60,7 +61,7 @@ bash ~/zeme-install/install.sh switch    # zastaví starý server, archivuje ho 
 ```
 
 `switch` přesune starý server do `~/minecraft-archive/`, upraví `docker-compose.yml`
-(Java 21, `bash ./run.sh nogui`, limit 7 GB) a `backup.sh` (zálohuje `world` a `config`).
+(Java 21, `bash ./run.sh nogui`, limit 7 GB) a `backup.sh` (zálohuje `world`, `config` a `automodpack`).
 
 ### Aktualizace módu Zeme
 

@@ -13,6 +13,7 @@ Server běží na **Minecraft 1.20.1 + Forge 47.4.28**. Seznam módů s odkazy a
 | Simple Voice Chat | 2.6.27 | server + hráči | hlasový chat podle vzdálenosti |
 | FallingTree | 4.3.6 | server + hráči | skácení celého stromu (náhrada TreeTimber) |
 | SkinRestorer | 2.11.1 | server | skiny v offline režimu (náhrada SkinsRestorer) |
+| AutoModpack | 4.0.7 | server + hráči | při připojení pošle hráčům módy ze serveru |
 
 Pluginy ze starého Paper serveru (SimpleShops, MaceLimiter, FPAntiFreeCam, Teams) na Forge nefungují.
 Palice (Mace) v 1.20.1 ještě neexistuje, takže MaceLimiter není potřeba.
@@ -74,6 +75,18 @@ cd zememod
 - Zabírání: v mapě pravým klikem na chunk, nebo `/openpac-claims claim`.
 - Party: `/openpac-parties create`, `/openpac-parties invite <hráč>`.
 - Konfigurace: `config/openpartiesandclaims-server.toml`.
+
+## AutoModpack (posílání módů hráčům)
+
+- Hráči mají jen Forge a AutoModpack. Při připojení si stáhnou módy ze serveru a po restartu hrají (viz [Připojení](pripojeni.md)).
+- Stahuje se přes port Minecraftu (25565), Playit nic dalšího nepotřebuje.
+- Konfigurace: `server/automodpack/automodpack-server.json` (šablona v [server/automodpack-server.json](../server/automodpack-server.json)).
+  Posílá všechny `mods/*.jar` kromě `zeme-*` a `skinrestorer-*` (ty jsou jen pro server).
+- Módy jen pro hráče (Xaero's World Map) jsou v `server/automodpack/host-modpack/main/mods/`.
+- Přidání nebo aktualizace módu: nahraj jar do `mods/` (nebo do `host-modpack/main/mods/`, když je jen pro hráče)
+  a restartuj server. Hráči dostanou novou verzi při dalším připojení.
+- Otisk certifikátu (hráči ho zadávají při prvním připojení): `/automodpack host fingerprint` v konzoli.
+  Certifikát je v `server/automodpack/.private/` a je v denní záloze. Když se ztratí, vznikne nový a hráči musí ověřit nový otisk.
 
 ## Simple Voice Chat
 

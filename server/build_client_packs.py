@@ -1,7 +1,8 @@
-"""Vyrobi balicky pro hrace podle server/mods.txt.
+"""Vyrobi balicky pro hrace. Obsahuji jen Forge a AutoModpack: ostatni mody si hra
+stahne ze serveru pri prvnim pripojeni (a pri kazde zmene na serveru).
 
-  zeme-<verze>.mrpack          modpack pro Modrinth App / Prism Launcher (Forge a mody si stahne sam)
-  zeme-minecraft-<verze>.zip   slozka do .minecraft: Forge uz nainstalovany + mody (pro TLauncher, SKlauncher, ...)
+  zeme-<verze>.mrpack          modpack pro Modrinth App / Prism Launcher (Forge si stahne sam)
+  zeme-minecraft-<verze>.zip   slozka do .minecraft: Forge uz nainstalovany (pro TLauncher, SKlauncher, ...)
 
 Pouziti:
   python -I build_client_packs.py <slozka s mody> <forge installer.jar> <vystupni slozka> [--verze 1.0.0]
@@ -35,7 +36,7 @@ def client_mods():
         if not line or line.startswith("#"):
             continue
         url, name, sha1, side = line.split()
-        if side in ("oba", "klient"):
+        if name.startswith("automodpack-"):
             mods.append({"url": url, "name": name, "sha1": sha1, "side": side})
     return mods
 
