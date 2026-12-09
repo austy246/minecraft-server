@@ -7,7 +7,6 @@ import org.bukkit.Tag;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
-import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.ItemDisplay;
@@ -46,7 +45,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Koruna je plovouci model nad helmou hrace (ItemDisplay, kazdy tick prenaseny na hlavu).
+ * Koruna je model nad helmou hrace (ItemDisplay, ktery je pasazerem hrace, takze se hybe presne s nim).
  * Majitel ji z prvni osoby nevidi.
  * Zadny predmet v inventari ani ve slotu helmy neexistuje, takze hrac o helmu neprijde.
  * Kazdy drahokam dava +1 Strength (pricita se k Strength z lektvaru).
@@ -56,7 +55,7 @@ final class CrownManager implements Listener {
 
     private static final double STRENGTH_PER_GEM = 3.0;
     /** O kolik je koruna pro majitele vys, aby mu z prvni osoby nezasahovala do pohledu (v blocich). */
-    private static final double OWNER_LIFT = 0.22;
+    private static final double OWNER_LIFT = 0.5;
     private final TeamsPlugin plugin;
     /** Klic stare verze, kdy byla koruna predmet. Ukliziji se zbytky. */
     private final NamespacedKey legacyCrownKey;
@@ -79,7 +78,6 @@ final class CrownManager implements Listener {
 
     void start() {
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::sweep, 20L, 20L);
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::follow, 1L, 1L);
     }
 
     void shutdown() {
@@ -483,28 +481,27 @@ final class CrownManager implements Listener {
         return scaleAttr == null ? 1f : (float) scaleAttr.getValue();
     }
 
-    private Transformation transformation(Player p) {
+    /**
+     * Pasazer hrace sedi presne na temeni hlavy; posun nahoru (spodek prstence tesne pod temenem)
+     * dela translation, takze se koruna hybe s hracem bez zpozdeni.
+     */
+    private Transformation transformation(Player p, double lift) {
         float s = scaleOf(p);
-        return new Transformation(new Vector3f(), new AxisAngle4f(), new Vector3f(s, s, s), new AxisAngle4f());
-    }
-
-    /** Stred koruny: spodek prstence lezi tesne pod temenem hlavy, ve smeru pohledu hrace. */
-    private Location headLocation(Player p, double lift) {
-        Location l = p.getLocation();
-        l.setY(l.getY() + p.getBoundingBox().getHeight() + (0.515 + lift) * scaleOf(p));
-        l.setPitch(0f);
-        return l;
+        return new Transformation(new Vector3f(0f, (float) ((0.515 + lift) * s), 0f), new AxisAngle4f(),
+                new Vector3f(s, s, s), new AxisAngle4f());
     }
 
     private ItemDisplay spawnCrown(Player p, List<TeamType> gems, double lift) {
-        return p.getWorld().spawn(headLocation(p, lift), ItemDisplay.class, e -> {
+        ItemDisplay d = p.getWorld().spawn(p.getLocation(), ItemDisplay.class, e -> {
             e.setPersistent(false);
             e.setItemStack(displayItem(gems));
             e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-            e.setTransformation(transformation(p));
+            e.setTransformation(transformation(p, lift));
             e.setBrightness(new Display.Brightness(15, 15));
-            e.setTeleportDuration(1);
+            e.setInterpolationDuration(0);
         });
+        p.addPassenger(d);
+        return d;
     }
 
     private void ensureDisplay(Player p, List<TeamType> gems) {
@@ -532,20 +529,14 @@ final class CrownManager implements Listener {
             s.own().setItemStack(displayItem(gems));
             shown.put(u, new Shown(s.display(), s.own(), sig));
         }
-        s.display().setTransformation(transformation(p));
-        s.own().setTransformation(transformation(p));
-    }
-
-    /** Kazdy tick prenese koruny na hlavy jejich majitelu. */
-    private void follow() {
-        for (Map.Entry<UUID, Shown> en : shown.entrySet()) {
-            Player p = Bukkit.getPlayer(en.getKey());
-            ItemDisplay d = en.getValue().display();
-            ItemDisplay own = en.getValue().own();
-            if (p != null && d.isValid() && own.isValid() && p.getWorld().equals(d.getWorld())) {
-                d.teleport(headLocation(p, 0.0));
-                own.teleport(headLocation(p, OWNER_LIFT));
-            }
+        s.display().setTransformation(transformation(p, 0.0));
+        s.own().setTransformation(transformation(p, OWNER_LIFT));
+        // pasazer mohl hrace opustit (teleport, vozidlo...): znovu ho nasadime
+        if (!p.getPassengers().contains(s.display())) {
+            p.addPassenger(s.display());
+        }
+        if (!p.getPassengers().contains(s.own())) {
+            p.addPassenger(s.own());
         }
     }
 

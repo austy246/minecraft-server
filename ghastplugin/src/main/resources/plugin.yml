@@ -1,0 +1,5 @@
+name: GhastSpeed
+version: 1.0.0
+main: cz.minecraft.ghast.GhastSpeed
+api-version: "1.21"
+description: Happy Ghasty jsou 2x rychlejsi.

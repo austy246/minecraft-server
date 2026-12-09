@@ -50,6 +50,8 @@ final class PerkManager implements Listener {
 
     /** Lidoop: bloky, na kterych klient vidi falesnou lianu. */
     private final Map<UUID, Set<Block>> fakeVines = new HashMap<>();
+    /** Lidoop: hraci, kteri prave drzi chuzi dopredu (lezou jen proti zdi, ne kdyz stoji). */
+    private final Set<UUID> forwardHeld = new HashSet<>();
     private final Set<UUID> flightGranted = new HashSet<>();
     private int tick;
 
@@ -58,7 +60,8 @@ final class PerkManager implements Listener {
     private final Map<UUID, Preview> previews = new HashMap<>();
     private final Map<UUID, Long> cooldownUntil = new HashMap<>();
 
-    private record Preview(Set<Block> blocks, long startedAt) {
+    /** blocks = mista, kam se da teleportovat; base = blok hrace, od ktereho jsou spocitana (nahled se s hracem posouva). */
+    private record Preview(Set<Block> blocks, long startedAt, Block base) {
     }
 
     PerkManager(TeamsPlugin plugin) {
@@ -122,7 +125,7 @@ final class PerkManager implements Listener {
             Preview pv = previews.get(p.getUniqueId());
             if (pv != null) {
                 if (t != TeamType.SAMURAJ || now - pv.startedAt() > PREVIEW_MAX_MS
-                        || !pv.blocks().iterator().next().getWorld().equals(p.getWorld())) {
+                        || !pv.base().getWorld().equals(p.getWorld())) {
                     clearPreview(p);
                 } else {
                     for (Block b : pv.blocks()) {
@@ -144,27 +147,44 @@ final class PerkManager implements Listener {
             if (plugin.teamOf(p) == TeamType.LIDOOP && survival(p) && !p.isDead()) {
                 climb(p);
             }
+            if (previews.containsKey(p.getUniqueId())) {
+                refreshPreview(p);
+            }
         }
     }
 
-    private boolean wallAdjacent(Player p) {
+    /**
+     * Zed ve smeru pohledu hrace: musi byt pevna ve vysce nohou i hlavy (min. 2 bloky).
+     * Kdyz uz leze, staci aby byl pevny aspon jeden z nich (aby se dalo vylezt nahoru).
+     */
+    private boolean wallAhead(Player p, boolean climbing) {
         Location l = p.getLocation();
-        double r = 0.45;
-        double[][] dirs = {{r, 0}, {-r, 0}, {0, r}, {0, -r}};
-        for (double[] d : dirs) {
-            for (double h : new double[]{0.4, 1.4}) {
-                Block b = l.getWorld().getBlockAt((int) Math.floor(l.getX() + d[0]),
-                        (int) Math.floor(l.getY() + h), (int) Math.floor(l.getZ() + d[1]));
-                if (b.getType().isSolid() && !b.isPassable()) {
-                    return true;
-                }
-            }
+        double yaw = Math.toRadians(l.getYaw());
+        double fx = -Math.sin(yaw);
+        double fz = Math.cos(yaw);
+        int dx = 0;
+        int dz = 0;
+        if (Math.abs(fx) >= Math.abs(fz)) {
+            dx = fx > 0 ? 1 : -1;
+        } else {
+            dz = fz > 0 ? 1 : -1;
         }
-        return false;
+        double r = 0.45;
+        int bx = (int) Math.floor(l.getX() + dx * r);
+        int bz = (int) Math.floor(l.getZ() + dz * r);
+        boolean low = solidAt(l, bx, bz, 0.4);
+        boolean high = solidAt(l, bx, bz, 1.4);
+        return climbing ? (low || high) : (low && high);
+    }
+
+    private boolean solidAt(Location l, int bx, int bz, double h) {
+        Block b = l.getWorld().getBlockAt(bx, (int) Math.floor(l.getY() + h), bz);
+        return b.getType().isSolid() && !b.isPassable();
     }
 
     private void climb(Player p) {
-        if (!wallAdjacent(p)) {
+        if (!forwardHeld.contains(p.getUniqueId())
+                || !wallAhead(p, fakeVines.containsKey(p.getUniqueId()))) {
             clearFake(p);
             return;
         }
@@ -229,6 +249,11 @@ final class PerkManager implements Listener {
     public void onInput(PlayerInputEvent e) {
         Player p = e.getPlayer();
         Input in = e.getInput();
+        if (in.isForward()) {
+            forwardHeld.add(p.getUniqueId());
+        } else {
+            forwardHeld.remove(p.getUniqueId());
+        }
         boolean was = sprintDown.getOrDefault(p.getUniqueId(), false);
         sprintDown.put(p.getUniqueId(), in.isSprint());
         if (!in.isSprint() || was) {
@@ -276,9 +301,9 @@ final class PerkManager implements Listener {
         return plugin.getConfig().getInt("samurai.radius", 3);
     }
 
-    private void startPreview(Player p) {
+    /** Bloky v dosahu kolem hrace, na ktere se da teleportovat (pevny blok, nad nim 2 volna mista). */
+    private Set<Block> previewBlocks(Block base) {
         int r = radius();
-        Block base = p.getLocation().getBlock();
         Set<Block> blocks = new LinkedHashSet<>();
         for (int dx = -r; dx <= r; dx++) {
             for (int dy = -r; dy <= r; dy++) {
@@ -295,16 +320,43 @@ final class PerkManager implements Listener {
                 }
             }
         }
+        return blocks;
+    }
+
+    private void startPreview(Player p) {
+        Block base = p.getLocation().getBlock();
+        Set<Block> blocks = previewBlocks(base);
         if (blocks.isEmpty()) {
             p.sendActionBar(Component.text("Kolem není žádné místo, kam se dá teleportovat.", NamedTextColor.RED));
             return;
         }
-        previews.put(p.getUniqueId(), new Preview(blocks, System.currentTimeMillis()));
+        previews.put(p.getUniqueId(), new Preview(blocks, System.currentTimeMillis(), base));
         for (Block b : blocks) {
             p.sendBlockChange(b.getLocation(), yellow);
         }
         p.sendActionBar(Component.text("Dívej se na žlutý blok a stiskni Ctrl znovu. (Shift = zrušit)",
                 NamedTextColor.YELLOW));
+    }
+
+    /** Dosah nahledu se pohybuje s hracem: po odchodu se stare bloky vrati a zluta se nova mista kolem nej. */
+    private void refreshPreview(Player p) {
+        Preview pv = previews.get(p.getUniqueId());
+        Block now = p.getLocation().getBlock();
+        if (pv == null || !pv.base().getWorld().equals(now.getWorld()) || pv.base().equals(now)) {
+            return;
+        }
+        Set<Block> fresh = previewBlocks(now);
+        for (Block b : pv.blocks()) {
+            if (!fresh.contains(b)) {
+                p.sendBlockChange(b.getLocation(), b.getBlockData());
+            }
+        }
+        for (Block b : fresh) {
+            if (!pv.blocks().contains(b)) {
+                p.sendBlockChange(b.getLocation(), yellow);
+            }
+        }
+        previews.put(p.getUniqueId(), new Preview(fresh, pv.startedAt(), now));
     }
 
     private void clearPreview(Player p) {
@@ -330,6 +382,7 @@ final class PerkManager implements Listener {
         clearPreview(p);
         clearFake(p);
         sprintDown.remove(p.getUniqueId());
+        forwardHeld.remove(p.getUniqueId());
         flightGranted.remove(p.getUniqueId());
     }
 
